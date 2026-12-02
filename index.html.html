@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Back From The Edge Plan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Warm, calm coaching workbook styling with accessible contrast and print support */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8f6f2;
+      color: #1e293b;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+    /* Highlight active live-scribing mode for comfortable shared-screen viewing */
+    .mode-coach-live #workbookView {
+      border-top: 4px solid #0f766e;
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+  <div id="app" class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Top Header -->
+    <header class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-8 mb-6 print-card">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200/80 mb-3">
+            No Google Sign-In Required &bull; Saved Automatically on This Device
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            My Back From The Edge Plan
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl">
+            A calm, practical space to map out your baseline, build steady habits, notice wins, and share updates with your coach.
+          </p>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <div class="no-print flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200 self-start shrink-0">
+          <button
+            id="tabWorkbookBtn"
+            type="button"
+            onclick="switchView('workbook')"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-teal-900 shadow-sm"
+          >
+            Workbook
+          </button>
+          <button
+            id="tabSummaryBtn"
+            type="button"
+            onclick="switchView('summary')"
+            class="px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+          >
+            Summary View
+          </button>
+        </div>
+      </div>
+
+      <!-- Status & Save Banner -->
+      <div class="no-print mt-5 pt-5 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div id="statusBanner" role="status" aria-live="polite" class="flex items-center gap-2.5 text-sm text-slate-700 bg-stone-50 border border-stone-200/80 rounded-xl px-3.5 py-2.5">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="statusText">Ready. Your work saves automatically in this browser.</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="syncBtn"
+            type="button"
+            onclick="sendToCoachSheet()"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 active:bg-teal-900 transition shadow-sm cursor-pointer"
+          >
+            <span>Send to Coach</span>
+          </button>
+          <button
+            type="button"
+            onclick="clearCurrentDraft()"
+            class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+          >
+            Reset Form
+          </button>
+        </div>
+      </div>
+
+      <!-- Who Is Typing / Session Mode Switcher -->
+      <div class="no-print mt-4 pt-4 border-t border-stone-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Who Is Typing / Session Mode
+          </span>
+          <p id="sessionModeHint" class="text-xs text-slate-600 mt-0.5">
+            Coachee is filling in their own plan directly.
+          </p>
+        </div>
+
+        <div role="group" aria-label="Who Is Typing / Session Mode" class="flex flex-wrap items-center gap-1.5 bg-stone-100 p-1 rounded-xl border border-stone-200">
+          <button
+            id="modeCoacheeBtn"
+            type="button"
+            onclick="setSessionMode('Coachee Typing')"
+            aria-pressed="true"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-teal-900 shadow-sm cursor-pointer"
+          >
+            Coachee Typing
+          </button>
+          <button
+            id="modeCoachLiveBtn"
+            type="button"
+            onclick="setSessionMode('Coach Typing (Live with Coachee)')"
+            aria-pressed="false"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer"
+          >
+            Coach Typing (Live with Coachee)
+          </button>
+          <button
+            id="modeSharedBtn"
+            type="button"
+            onclick="setSessionMode('Shared / Co-Editing')"
+            aria-pressed="false"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer"
+          >
+            Shared / Co-Editing
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- WORKBOOK VIEW -->
+    <main id="workbookView" class="space-y-6">
+      <!-- 1. Core Setup & Stage -->
+      <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-7 print-card">
+        <div class="mb-5">
+          <h2 class="text-lg font-semibold text-slate-900">1. Who This Plan Is For &amp; Current Stage</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Start with your details, today's date, and the part of the journey you're focusing on.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="coacheeName" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Coachee Name
+            </label>
+            <input
+              id="coacheeName"
+              type="text"
+              placeholder="e.g., Alex Taylor"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+
+          <div>
+            <label for="coachName" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Coach Name
+            </label>
+            <input
+              id="coachName"
+              type="text"
+              placeholder="e.g., Sam Jordan"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+
+          <div>
+            <label for="entryDate" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Entry Date
+            </label>
+            <input
+              id="entryDate"
+              type="date"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+
+          <div>
+            <label for="stageSelect" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Stage / Section
+            </label>
+            <select
+              id="stageSelect"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <option value="Onboarding & Baseline Plan">Onboarding &amp; Baseline Plan</option>
+              <option value="Habit Update / New Habit">Habit Update / New Habit</option>
+              <option value="Progress & Reflections">Progress &amp; Reflections</option>
+              <option value="Coaching Journal">Coaching Journal</option>
+              <option value="Keep Building">Keep Building</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Active For Life Index (5 Domains - No Total Score) -->
+      <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-7 print-card">
+        <div class="mb-5">
+          <h2 class="text-lg font-semibold text-slate-900">2. Active For Life Index</h2>
+          <p class="text-sm text-slate-500 mt-0.5">
+            Note how each area feels right now—there is no total score or test to pass. Every domain stands on its own.
+          </p>
+        </div>
+
+        <div id="domainsContainer" class="space-y-4">
+          <!-- Populated cleanly via JavaScript so each of the 5 domains has consistent structure and accessible labels -->
+        </div>
+      </section>
+
+      <!-- 3. Habit Building & Scaling -->
+      <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-7 print-card">
+        <div class="mb-5">
+          <h2 class="text-lg font-semibold text-slate-900">3. Habit Building &amp; Scaling</h2>
+          <p class="text-sm text-slate-500 mt-0.5">
+            Anchor one realistic habit to something that already happens, and set three gentle size options for how the day goes.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <div>
+            <label for="habitType" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Habit Type
+            </label>
+            <select
+              id="habitType"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <option value="Capacity Building">Capacity Building</option>
+              <option value="Recovery / Regulation">Recovery / Regulation</option>
+              <option value="Daily Anchor">Daily Anchor</option>
+              <option value="Confidence &amp; Pacing">Confidence &amp; Pacing</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="habitDomain" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Focus Domain
+            </label>
+            <select
+              id="habitDomain"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <option value="Capacity: Balance">Capacity: Balance</option>
+              <option value="Capacity: Movement">Capacity: Movement</option>
+              <option value="Capacity: Leg Strength">Capacity: Leg Strength</option>
+              <option value="Capacity: Grip Strength">Capacity: Grip Strength</option>
+              <option value="Capacity: Stamina">Capacity: Stamina</option>
+              <option value="Energy &amp; Pacing">Energy &amp; Pacing</option>
+              <option value="Rest &amp; Nervous System Reset">Rest &amp; Nervous System Reset</option>
+              <option value="Everyday Confidence">Everyday Confidence</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="habitAnchor" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Habit Anchor (When It Happens)
+            </label>
+            <select
+              id="habitAnchor"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            >
+              <optgroup label="Morning">
+                <option value="MORNING - After: I get out of bed">MORNING - After: I get out of bed</option>
+                <option value="MORNING - After: I make my morning tea or coffee">MORNING - After: I make my morning tea or coffee</option>
+                <option value="MORNING - After: I brush my teeth in the morning">MORNING - After: I brush my teeth in the morning</option>
+              </optgroup>
+              <optgroup label="Daytime">
+                <option value="DAYTIME - After: I finish lunch">DAYTIME - After: I finish lunch</option>
+                <option value="DAYTIME - After: I step away from my desk or screen">DAYTIME - After: I step away from my desk or screen</option>
+                <option value="DAYTIME - After: I return home during the day">DAYTIME - After: I return home during the day</option>
+              </optgroup>
+              <optgroup label="Evening">
+                <option value="EVENING - After: I finish dinner">EVENING - After: I finish dinner</option>
+                <option value="EVENING - After: I dim the lights or wind down for the night">EVENING - After: I dim the lights or wind down for the night</option>
+                <option value="EVENING - After: I get ready for bed">EVENING - After: I get ready for bed</option>
+              </optgroup>
+              <optgroup label="Multiple Times A Day">
+                <option value="MULTIPLE TIMES A DAY - After: I sit down or stand up">MULTIPLE TIMES A DAY - After: I sit down or stand up</option>
+                <option value="MULTIPLE TIMES A DAY - After: I wash my hands">MULTIPLE TIMES A DAY - After: I wash my hands</option>
+                <option value="MULTIPLE TIMES A DAY - After: I transition between tasks">MULTIPLE TIMES A DAY - After: I transition between tasks</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <label for="habitFormula" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Habit Formula ("I will...")
+          </label>
+          <div class="flex items-center rounded-xl border border-stone-300 bg-white overflow-hidden focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20">
+            <span class="px-3.5 py-2.5 text-sm font-semibold text-teal-800 bg-teal-50/80 border-r border-stone-200 select-none">
+              I will...
+            </span>
+            <input
+              id="habitFormula"
+              type="text"
+              placeholder="e.g., practice standing near the kitchen counter for 30 seconds each side"
+              class="w-full px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Three-Tier Scaling Targets -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+            <label for="gotItTarget" class="block text-sm font-semibold text-slate-800">
+              Got It <span class="font-normal text-slate-500">(Minimum baseline)</span>
+            </label>
+            <p class="text-xs text-slate-500 mt-0.5 mb-2">What counts on a low-energy or busy day?</p>
+            <input
+              id="gotItTarget"
+              type="text"
+              placeholder="e.g., 10 seconds with hand lightly touching counter"
+              class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+
+          <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-4">
+            <label for="nailedItTarget" class="block text-sm font-semibold text-teal-950">
+              Nailed It <span class="font-normal text-teal-700">(Steady target)</span>
+            </label>
+            <p class="text-xs text-teal-800/80 mt-0.5 mb-2">What feels solid and doable most days?</p>
+            <input
+              id="nailedItTarget"
+              type="text"
+              placeholder="e.g., 30 seconds each side with calm breathing"
+              class="w-full rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+
+          <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+            <label for="smashedItTarget" class="block text-sm font-semibold text-amber-950">
+              Smashed It <span class="font-normal text-amber-800">(Stretch option)</span>
+            </label>
+            <p class="text-xs text-amber-900/75 mt-0.5 mb-2">What's a bonus step on an extra-good day?</p>
+            <input
+              id="smashedItTarget"
+              type="text"
+              placeholder="e.g., 45 seconds each side without holding on"
+              class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+        </div>
+
+        <!-- Confidence & Coaching Notes -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="confidenceRating" class="text-sm font-medium text-slate-700">
+                Confidence in This Habit
+              </label>
+              <span id="confidenceValueBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
+                7 / 10
+              </span>
+            </div>
+            <input
+              id="confidenceRating"
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              value="7"
+              oninput="updateConfidenceBadge()"
+              class="w-full accent-teal-700 cursor-pointer mt-2"
+            />
+            <div class="flex justify-between text-xs text-slate-400 mt-1">
+              <span>1 (Low)</span>
+              <span>5 (Moderate)</span>
+              <span>10 (High)</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <label for="coachingNotes" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Coaching / Habit Notes
+            </label>
+            <textarea
+              id="coachingNotes"
+              rows="3"
+              placeholder="What might get in the way, how will you adapt if needed, or what do you want to discuss with your coach?"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Celebrations & Reflections -->
+      <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-7 print-card">
+        <div class="mb-5">
+          <h2 class="text-lg font-semibold text-slate-900">4. Celebrations &amp; Reflections</h2>
+          <p class="text-sm text-slate-500 mt-0.5">
+            Capture what's gone well, small moments you're proud of, and reflections from your week.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label for="celebrationsWins" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Celebrations &amp; Wins
+            </label>
+            <textarea
+              id="celebrationsWins"
+              rows="4"
+              placeholder="Big or small wins—showing up on a tough day, feeling steadier, spotting a helpful pattern..."
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="reflectionsJournal" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Reflections &amp; Coaching Journal
+            </label>
+            <textarea
+              id="reflectionsJournal"
+              rows="4"
+              placeholder="How did the week feel overall? What did you learn about your pacing, energy, or next steps?"
+              class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4b. Coach Live Scribing, Prompts & Notes (For Coachee Watching Along) -->
+      <section id="coachScribingSection" class="bg-teal-50/40 rounded-2xl border border-teal-200/80 shadow-sm p-6 sm:p-7 print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-semibold text-slate-900">Coach Scribing, Prompts &amp; Session Notes</h2>
+              <span id="activeModeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-teal-900 border border-teal-200">
+                Mode: Coachee Typing
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Designed for fast typing while the coachee watches on screen or a shared display—capture spoken words cleanly and note gentle prompts or follow-ups.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="coachLiveScribe" class="block text-sm font-medium text-slate-800 mb-1.5">
+              Live Spoken Scribe (Coachee Watching)
+            </label>
+            <textarea
+              id="coachLiveScribe"
+              rows="4"
+              placeholder="Type quickly as the coachee talks—key phrases, habit tweaks, or examples they want to see on screen..."
+              class="w-full rounded-xl border border-teal-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="coachPrompts" class="block text-sm font-medium text-slate-800 mb-1.5">
+              Coach Prompts &amp; Next Questions
+            </label>
+            <textarea
+              id="coachPrompts"
+              rows="4"
+              placeholder="e.g., Check how 'Got It' feels on tired mornings; test the kitchen counter anchor for 3 days..."
+              class="w-full rounded-xl border border-teal-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="coachPrivateNotes" class="block text-sm font-medium text-slate-800 mb-1.5">
+              Coach Session Notes &amp; Plan Adjustments
+            </label>
+            <textarea
+              id="coachPrivateNotes"
+              rows="4"
+              placeholder="Clinical/coaching observations, scaling adjustments, or reminders for the next check-in..."
+              class="w-full rounded-xl border border-teal-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Export & Send Actions Footer -->
+      <section class="no-print bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Save, Export, or Send to Your Coach</h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              Keep a copy for yourself or send an update directly to your coach's spreadsheet.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="sendToCoachSheet()"
+              class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 transition shadow-sm cursor-pointer"
+            >
+              Send to Coach
+            </button>
+            <button
+              type="button"
+              onclick="switchView('summary')"
+              class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition cursor-pointer"
+            >
+              Open Summary View
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Print
+            </button>
+            <button
+              type="button"
+              onclick="downloadJSON()"
+              class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Download JSON
+            </button>
+            <button
+              type="button"
+              onclick="downloadCSV()"
+              class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Download CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Webhook Destination Drawer (Collapsed by default so UI stays calm) -->
+        <details class="mt-5 pt-4 border-t border-stone-100">
+          <summary class="text-xs font-medium text-slate-500 hover:text-slate-700 cursor-pointer select-none">
+            Coach's Sheet Connection Settings
+          </summary>
+          <div class="mt-3 max-w-2xl">
+            <label for="webhookUrl" class="block text-xs font-medium text-slate-600 mb-1">
+              Sheet Sync Web Address
+            </label>
+            <input
+              id="webhookUrl"
+              type="url"
+              class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-slate-700 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            />
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- SUMMARY VIEW -->
+    <section id="summaryView" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 sm:p-8 print-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Plan Summary &amp; Recent Entries</h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              A clean overview of your current plan and entries saved on this device.
+            </p>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="switchView('workbook')"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Back to Workbook
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Print
+            </button>
+            <button
+              type="button"
+              onclick="downloadJSON()"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Download JSON
+            </button>
+            <button
+              type="button"
+              onclick="downloadCSV()"
+              class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-white hover:bg-stone-100 border border-stone-300 transition cursor-pointer"
+            >
+              Download CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="summaryContent" class="mt-6 space-y-6">
+          <!-- Populated dynamically by renderSummaryView() -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * Default Google Apps Script Web App endpoint for syncing entries to the coach's Google Sheet.
+     */
+    const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyB56qdzZBnZPqMyltrC9vn_zGs0dCvp9cmRiexXbBTYERc0oJXD1hzb6bIDiZLLM6Z/exec";
+
+    /**
+     * LocalStorage keys for saving the active draft and sent/saved entry history on this device.
+     */
+    const STORAGE_DRAFT_KEY = "bfte_plan_draft_v1";
+    const STORAGE_ENTRIES_KEY = "bfte_plan_entries_v1";
+    const SESSION_MODES = [
+      "Coachee Typing",
+      "Coach Typing (Live with Coachee)",
+      "Shared / Co-Editing"
+    ];
+
+    /**
+     * Update UI state, buttons, and helper text for the active typing / session mode.
+     */
+    function setSessionMode(modeName, skipSave) {
+      const normalizedMode = SESSION_MODES.includes(modeName) ? modeName : "Coachee Typing";
+      const hiddenInput = document.getElementById("filledByMode");
+      if (hiddenInput) {
+        hiddenInput.value = normalizedMode;
+      }
+
+      const btnCoachee = document.getElementById("modeCoacheeBtn");
+      const btnCoachLive = document.getElementById("modeCoachLiveBtn");
+      const btnShared = document.getElementById("modeSharedBtn");
+      const hintEl = document.getElementById("sessionModeHint");
+      const badgeEl = document.getElementById("activeModeBadge");
+      const scribeSection = document.getElementById("coachScribingSection");
+
+      const activeClasses = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-teal-900 shadow-sm cursor-pointer";
+      const inactiveClasses = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer";
+
+      if (btnCoachee) {
+        const isActive = normalizedMode === "Coachee Typing";
+        btnCoachee.className = isActive ? activeClasses : inactiveClasses;
+        btnCoachee.setAttribute("aria-pressed", String(isActive));
+      }
+      if (btnCoachLive) {
+        const isActive = normalizedMode === "Coach Typing (Live with Coachee)";
+        btnCoachLive.className = isActive ? activeClasses : inactiveClasses;
+        btnCoachLive.setAttribute("aria-pressed", String(isActive));
+      }
+      if (btnShared) {
+        const isActive = normalizedMode === "Shared / Co-Editing";
+        btnShared.className = isActive ? activeClasses : inactiveClasses;
+        btnShared.setAttribute("aria-pressed", String(isActive));
+      }
+
+      if (hintEl) {
+        if (normalizedMode === "Coach Typing (Live with Coachee)") {
+          hintEl.textContent = "Coach is typing fast while the coachee watches on screen—all fields remain editable.";
+        } else if (normalizedMode === "Shared / Co-Editing") {
+          hintEl.textContent = "Shared / Co-Editing active: both coach and coachee can add or refine entries together.";
+        } else {
+          hintEl.textContent = "Coachee is filling in their own plan directly.";
+        }
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = `Mode: ${normalizedMode}`;
+      }
+
+      if (normalizedMode === "Coach Typing (Live with Coachee)") {
+        document.body.classList.add("mode-coach-live");
+      } else {
+        document.body.classList.remove("mode-coach-live");
+      }
+
+      if (scribeSection) {
+        if (normalizedMode === "Coach Typing (Live with Coachee)") {
+          scribeSection.className = "bg-teal-50/80 rounded-2xl border-2 border-teal-400 shadow-sm p-6 sm:p-7 print-card";
+        } else {
+          scribeSection.className = "bg-teal-50/40 rounded-2xl border border-teal-200/80 shadow-sm p-6 sm:p-7 print-card";
+        }
+      }
+
+      if (!skipSave) {
+        saveDraftToStorage();
+      }
+    }
+
+    /**
+     * The 5 domains of the Active For Life Index.
+     * Intentionally kept as 5 separate domains with no combined total score.
+     */
+    const ACTIVE_FOR_LIFE_DOMAINS = [
+      {
+        key: "balance",
+        label: "Balance",
+        hint: "Steadiness on your feet, turning, uneven ground, or single-leg poise."
+      },
+      {
+        key: "movement",
+        label: "Movement",
+        hint: "Ease of moving joints, fluid posture, and comfortable everyday mobility."
+      },
+      {
+        key: "legStrength",
+        label: "Leg Strength",
+        hint: "Standing up from chairs, stairs, hills, and lower-body push."
+      },
+      {
+        key: "gripStrength",
+        label: "Grip Strength",
+        hint: "Holding, carrying bags, opening jars, or steady hand support."
+      },
+      {
+        key: "stamina",
+        label: "Stamina",
+        hint: "Sustained energy over time and how well you recover afterward."
+      }
+    ];
+
+    /**
+     * Build the 5 Active For Life Index domain cards inside #domainsContainer.
+     */
+    function renderDomainInputs() {
+      const container = document.getElementById("domainsContainer");
+      container.innerHTML = ACTIVE_FOR_LIFE_DOMAINS.map((domain) => `
+        <div class="rounded-xl border border-stone-200 bg-stone-50/50 p-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+            <div class="md:col-span-4">
+              <label for="domainStatus_${domain.key}" class="block text-sm font-semibold text-slate-900">
+                ${escapeHtml(domain.label)}
+              </label>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(domain.hint)}</p>
+              <select
+                id="domainStatus_${domain.key}"
+                class="mt-2.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              >
+                <option value="">Select current feel...</option>
+                <option value="Steady &amp; Comfortable">Steady &amp; Comfortable</option>
+                <option value="Building Gradually">Building Gradually</option>
+                <option value="Needs Care &amp; Support">Needs Care &amp; Support</option>
+                <option value="Up &amp; Down Lately">Up &amp; Down Lately</option>
+              </select>
+            </div>
+            <div class="md:col-span-8">
+              <label for="domainNotes_${domain.key}" class="block text-sm font-medium text-slate-700 mb-1.5">
+                ${escapeHtml(domain.label)} Notes / Baseline Details
+              </label>
+              <textarea
+                id="domainNotes_${domain.key}"
+                rows="2"
+                placeholder="Describe what feels easy, what feels tricky, or a baseline measurement or moment..."
+                class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /**
+     * Collect all current form fields into a clean structured object.
+     */
+    function collectFormData() {
+      const domains = {};
+      ACTIVE_FOR_LIFE_DOMAINS.forEach((d) => {
+        const statusEl = document.getElementById(`domainStatus_${d.key}`);
+        const notesEl = document.getElementById(`domainNotes_${d.key}`);
+        domains[d.key] = {
+          domain: d.label,
+          status: statusEl ? statusEl.value.trim() : "",
+          notes: notesEl ? notesEl.value.trim() : ""
+        };
+      });
+
+      const formulaText = document.getElementById("habitFormula").value.trim();
+      const formattedFormula = formulaText
+        ? (formulaText.toLowerCase().startsWith("i will") ? formulaText : `I will ${formulaText}`)
+        : "";
+      const modeEl = document.getElementById("filledByMode");
+      const filledByMode = modeEl && SESSION_MODES.includes(modeEl.value) ? modeEl.value : "Coachee Typing";
+
+      return {
+        submittedAt: new Date().toISOString(),
+        filledByMode: filledByMode,
+        coacheeName: document.getElementById("coacheeName").value.trim(),
+        coachName: document.getElementById("coachName").value.trim(),
+        entryDate: document.getElementById("entryDate").value,
+        stage: document.getElementById("stageSelect").value,
+        activeForLifeIndex: {
+          balanceStatus: domains.balance.status,
+          balanceNotes: domains.balance.notes,
+          movementStatus: domains.movement.status,
+          movementNotes: domains.movement.notes,
+          legStrengthStatus: domains.legStrength.status,
+          legStrengthNotes: domains.legStrength.notes,
+          gripStrengthStatus: domains.gripStrength.status,
+          gripStrengthNotes: domains.gripStrength.notes,
+          staminaStatus: domains.stamina.status,
+          staminaNotes: domains.stamina.notes
+        },
+        habitType: document.getElementById("habitType").value,
+        domain: document.getElementById("habitDomain").value,
+        habitAnchor: document.getElementById("habitAnchor").value,
+        habitFormulaRaw: formulaText,
+        habitFormula: formattedFormula,
+        gotIt: document.getElementById("gotItTarget").value.trim(),
+        nailedIt: document.getElementById("nailedItTarget").value.trim(),
+        smashedIt: document.getElementById("smashedItTarget").value.trim(),
+        confidence: Number(document.getElementById("confidenceRating").value) || 7,
+        coachingNotes: document.getElementById("coachingNotes").value.trim(),
+        celebrations: document.getElementById("celebrationsWins").value.trim(),
+        reflections: document.getElementById("reflectionsJournal").value.trim(),
+        coachLiveScribe: document.getElementById("coachLiveScribe").value.trim(),
+        coachPrompts: document.getElementById("coachPrompts").value.trim(),
+        coachPrivateNotes: document.getElementById("coachPrivateNotes").value.trim(),
+        webhookUrl: document.getElementById("webhookUrl").value.trim() || DEFAULT_WEBHOOK_URL
+      };
+    }
+
+    /**
+     * Populate form fields from a saved draft object.
+     */
+    function applyFormData(data) {
+      if (!data || typeof data !== "object") return;
+
+      setSessionMode(data.filledByMode || "Coachee Typing", true);
+      document.getElementById("coacheeName").value = data.coacheeName || "";
+      document.getElementById("coachName").value = data.coachName || "";
+      document.getElementById("entryDate").value = data.entryDate || getTodayDateString();
+      if (data.stage) document.getElementById("stageSelect").value = data.stage;
+
+      const idx = data.activeForLifeIndex || {};
+      const mapping = [
+        { key: "balance", status: idx.balanceStatus, notes: idx.balanceNotes },
+        { key: "movement", status: idx.movementStatus, notes: idx.movementNotes },
+        { key: "legStrength", status: idx.legStrengthStatus, notes: idx.legStrengthNotes },
+        { key: "gripStrength", status: idx.gripStrengthStatus, notes: idx.gripStrengthNotes },
+        { key: "stamina", status: idx.staminaStatus, notes: idx.staminaNotes }
+      ];
+      mapping.forEach((item) => {
+        const statusEl = document.getElementById(`domainStatus_${item.key}`);
+        const notesEl = document.getElementById(`domainNotes_${item.key}`);
+        if (statusEl && item.status !== undefined) statusEl.value = item.status;
+        if (notesEl && item.notes !== undefined) notesEl.value = item.notes;
+      });
+
+      if (data.habitType) document.getElementById("habitType").value = data.habitType;
+      if (data.domain) document.getElementById("habitDomain").value = data.domain;
+      if (data.habitAnchor) document.getElementById("habitAnchor").value = data.habitAnchor;
+      document.getElementById("habitFormula").value = data.habitFormulaRaw ?? data.habitFormula ?? "";
+      document.getElementById("gotItTarget").value = data.gotIt || "";
+      document.getElementById("nailedItTarget").value = data.nailedIt || "";
+      document.getElementById("smashedItTarget").value = data.smashedIt || "";
+
+      const conf = Number(data.confidence);
+      document.getElementById("confidenceRating").value = (!isNaN(conf) && conf >= 1 && conf <= 10) ? conf : 7;
+      updateConfidenceBadge();
+
+      document.getElementById("coachingNotes").value = data.coachingNotes || "";
+      document.getElementById("celebrationsWins").value = data.celebrations || "";
+      document.getElementById("reflectionsJournal").value = data.reflections || "";
+      document.getElementById("coachLiveScribe").value = data.coachLiveScribe || "";
+      document.getElementById("coachPrompts").value = data.coachPrompts || "";
+      document.getElementById("coachPrivateNotes").value = data.coachPrivateNotes || "";
+      document.getElementById("webhookUrl").value = data.webhookUrl || DEFAULT_WEBHOOK_URL;
+    }
+
+    /**
+     * Save current draft to localStorage automatically.
+     */
+    function saveDraftToStorage() {
+      try {
+        const payload = collectFormData();
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(payload));
+        setStatus("Saved automatically on this device.", "saved");
+      } catch (err) {
+        setStatus("Couldn't save automatically in this browser session—consider exporting a copy.", "warn");
+      }
+    }
+
+    /**
+     * Load saved draft from localStorage on startup.
+     */
+    function loadDraftFromStorage() {
+      document.getElementById("entryDate").value = getTodayDateString();
+      document.getElementById("webhookUrl").value = DEFAULT_WEBHOOK_URL;
+      updateConfidenceBadge();
+
+      try {
+        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          applyFormData(parsed);
+          setStatus("Welcome back—your saved draft on this device is loaded.", "saved");
+        }
+      } catch (err) {
+        setStatus("Starting a fresh plan on this device.", "info");
+      }
+    }
+
+    /**
+     * Save an entry snapshot to local entry history so Summary View displays recent entries.
+     */
+    function recordEntryInHistory(entry, syncStatusLabel) {
+      try {
+        const existingRaw = localStorage.getItem(STORAGE_ENTRIES_KEY);
+        const entries = existingRaw ? JSON.parse(existingRaw) : [];
+        entries.unshift({
+          ...entry,
+          syncStatus: syncStatusLabel || "Saved locally"
+        });
+        localStorage.setItem(STORAGE_ENTRIES_KEY, JSON.stringify(entries.slice(0, 25)));
+      } catch (err) {
+        // Ignore storage quota issues gracefully
+      }
+    }
+
+    /**
+     * Send current form data via POST to the Google Apps Script webhook URL.
+     */
+    async function sendToCoachSheet() {
+      const data = collectFormData();
+      const targetUrl = (data.webhookUrl || DEFAULT_WEBHOOK_URL).trim();
+
+      if (!data.coacheeName) {
+        setStatus("Please enter your name in 'Coachee Name' before sending to your coach's sheet.", "warn");
+        document.getElementById("coacheeName").focus();
+        return;
+      }
+
+      saveDraftToStorage();
+      setStatus("Sending your update to your coach's sheet...", "sending");
+
+      const syncBtn = document.getElementById("syncBtn");
+      if (syncBtn) syncBtn.disabled = true;
+
+      try {
+        // Apps Script web apps respond with redirects or CORS headers; no-cors reliably delivers POST JSON payloads
+        await fetch(targetUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(data)
+        });
+
+        recordEntryInHistory(data, "Sent to Coach's Sheet");
+        renderSummaryView();
+        setStatus(
+          `Sent! Your entry for ${data.coacheeName} was sent to your coach's sheet and saved on this device.`,
+          "success"
+        );
+      } catch (err) {
+        recordEntryInHistory(data, "Saved locally (offline or blocked)");
+        renderSummaryView();
+        setStatus(
+          "Couldn't reach the sheet right now—your work is still saved on this device. Check your internet connection or try again in a moment.",
+          "error"
+        );
+      } finally {
+        if (syncBtn) syncBtn.disabled = false;
+      }
+    }
+
+    /**
+     * Reset the form fields and clear the active draft.
+     */
+    function clearCurrentDraft() {
+      try {
+        localStorage.removeItem(STORAGE_DRAFT_KEY);
+      } catch (err) {
+        // Ignore storage error
+      }
+
+      applyFormData({
+        filledByMode: "Coachee Typing",
+        coacheeName: "",
+        coachName: "",
+        entryDate: getTodayDateString(),
+        stage: "Onboarding & Baseline Plan",
+        activeForLifeIndex: {},
+        habitType: "Capacity Building",
+        domain: "Capacity: Balance",
+        habitAnchor: "MORNING - After: I get out of bed",
+        habitFormulaRaw: "",
+        gotIt: "",
+        nailedIt: "",
+        smashedIt: "",
+        confidence: 7,
+        coachingNotes: "",
+        celebrations: "",
+        reflections: "",
+        coachLiveScribe: "",
+        coachPrompts: "",
+        coachPrivateNotes: "",
+        webhookUrl: document.getElementById("webhookUrl").value || DEFAULT_WEBHOOK_URL
+      });
+
+      setStatus("Form cleared. Ready for a fresh entry.", "info");
+    }
+
+    /**
+     * Switch between the Workbook form view and Summary view.
+     */
+    function switchView(viewName) {
+      const workbookView = document.getElementById("workbookView");
+      const summaryView = document.getElementById("summaryView");
+      const tabWorkbookBtn = document.getElementById("tabWorkbookBtn");
+      const tabSummaryBtn = document.getElementById("tabSummaryBtn");
+
+      if (viewName === "summary") {
+        renderSummaryView();
+        workbookView.classList.add("hidden");
+        summaryView.classList.remove("hidden");
+        tabSummaryBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-teal-900 shadow-sm";
+        tabWorkbookBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      } else {
+        summaryView.classList.add("hidden");
+        workbookView.classList.remove("hidden");
+        tabWorkbookBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-teal-900 shadow-sm";
+        tabSummaryBtn.className = "px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      }
+    }
+
+    /**
+     * Render the Summary view with current plan details and saved entries on this device.
+     */
+    function renderSummaryView() {
+      const current = collectFormData();
+      let history = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_ENTRIES_KEY);
+        history = raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        history = [];
+      }
+
+      const idx = current.activeForLifeIndex;
+      const domainRows = [
+        { name: "Balance", status: idx.balanceStatus, notes: idx.balanceNotes },
+        { name: "Movement", status: idx.movementStatus, notes: idx.movementNotes },
+        { name: "Leg Strength", status: idx.legStrengthStatus, notes: idx.legStrengthNotes },
+        { name: "Grip Strength", status: idx.gripStrengthStatus, notes: idx.gripStrengthNotes },
+        { name: "Stamina", status: idx.staminaStatus, notes: idx.staminaNotes }
+      ];
+
+      const historyHtml = history.length === 0
+        ? `<p class="text-sm text-slate-500">No entries sent or logged in your history yet. Click <strong>Send to Coach's Sheet</strong> to record an entry here.</p>`
+        : `
+          <div class="space-y-3">
+            ${history.map((item) => `
+              <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <div class="text-sm font-semibold text-slate-900">
+                    ${escapeHtml(item.coacheeName || "Unnamed Coachee")} &mdash; <span class="text-teal-800">${escapeHtml(item.stage || "")}</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    Date: ${escapeHtml(item.entryDate || "—")} &bull; Filled by: ${escapeHtml(item.filledByMode || "Coachee Typing")} &bull; Habit: ${escapeHtml(item.habitFormula || item.domain || "—")}
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-stone-200 text-slate-700 self-start sm:self-center">
+                  ${escapeHtml(item.syncStatus || "Saved")}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+      document.getElementById("summaryContent").innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-4">
+            <div class="text-xs font-medium text-slate-500">Coachee</div>
+            <div class="text-base font-semibold text-slate-900 mt-1">${escapeHtml(current.coacheeName || "Not entered yet")}</div>
+          </div>
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-4">
+            <div class="text-xs font-medium text-slate-500">Coach</div>
+            <div class="text-base font-semibold text-slate-900 mt-1">${escapeHtml(current.coachName || "Not entered yet")}</div>
+          </div>
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-4">
+            <div class="text-xs font-medium text-slate-500">Entry Date</div>
+            <div class="text-base font-semibold text-slate-900 mt-1">${escapeHtml(current.entryDate || "—")}</div>
+          </div>
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-4">
+            <div class="text-xs font-medium text-slate-500">Stage</div>
+            <div class="text-base font-semibold text-teal-900 mt-1">${escapeHtml(current.stage)}</div>
+          </div>
+          <div class="rounded-xl bg-teal-50/70 border border-teal-200/80 p-4">
+            <div class="text-xs font-medium text-teal-800">Session / Typing Mode</div>
+            <div class="text-sm font-semibold text-teal-950 mt-1">${escapeHtml(current.filledByMode)}</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-base font-semibold text-slate-900 mb-3">Active For Life Index (5 Domains)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${domainRows.map((row) => `
+              <div class="rounded-xl border border-stone-200 p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-slate-900">${escapeHtml(row.name)}</span>
+                  <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200/70">
+                    ${escapeHtml(row.status || "No status selected")}
+                  </span>
+                </div>
+                <p class="text-sm text-slate-600 mt-2">${escapeHtml(row.notes || "No notes added.")}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-stone-200 p-5 space-y-3">
+          <h3 class="text-base font-semibold text-slate-900">Current Habit Plan</h3>
+          <p class="text-sm text-slate-700"><strong>Type &amp; Domain:</strong> ${escapeHtml(current.habitType)} &bull; ${escapeHtml(current.domain)}</p>
+          <p class="text-sm text-slate-700"><strong>Anchor:</strong> ${escapeHtml(current.habitAnchor)}</p>
+          <p class="text-sm text-slate-700"><strong>Habit:</strong> ${escapeHtml(current.habitFormula || "Not entered yet")}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="rounded-lg bg-stone-50 p-3 border border-stone-200/80">
+              <div class="text-xs font-semibold text-slate-600">Got It</div>
+              <div class="text-sm text-slate-800 mt-0.5">${escapeHtml(current.gotIt || "—")}</div>
+            </div>
+            <div class="rounded-lg bg-teal-50/60 p-3 border border-teal-200/80">
+              <div class="text-xs font-semibold text-teal-900">Nailed It</div>
+              <div class="text-sm text-teal-950 mt-0.5">${escapeHtml(current.nailedIt || "—")}</div>
+            </div>
+            <div class="rounded-lg bg-amber-50/60 p-3 border border-amber-200/80">
+              <div class="text-xs font-semibold text-amber-900">Smashed It</div>
+              <div class="text-sm text-amber-950 mt-0.5">${escapeHtml(current.smashedIt || "—")}</div>
+            </div>
+          </div>
+          <p class="text-sm text-slate-700"><strong>Confidence:</strong> ${current.confidence} / 10</p>
+          ${current.coachingNotes ? `<p class="text-sm text-slate-700"><strong>Habit Notes:</strong> ${escapeHtml(current.coachingNotes)}</p>` : ""}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-stone-200 p-4">
+            <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Celebrations &amp; Wins</h3>
+            <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(current.celebrations || "None noted yet.")}</p>
+          </div>
+          <div class="rounded-xl border border-stone-200 p-4">
+            <h3 class="text-sm font-semibold text-slate-900 mb-1.5">Reflections &amp; Coaching Journal</h3>
+            <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(current.reflections || "None noted yet.")}</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-teal-200/80 bg-teal-50/30 p-4 space-y-3">
+          <h3 class="text-sm font-semibold text-slate-900">Coach Scribing, Prompts &amp; Session Notes</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-lg bg-white p-3 border border-stone-200/80">
+              <div class="text-xs font-semibold text-slate-600 mb-1">Live Spoken Scribe</div>
+              <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(current.coachLiveScribe || "None noted yet.")}</p>
+            </div>
+            <div class="rounded-lg bg-white p-3 border border-stone-200/80">
+              <div class="text-xs font-semibold text-slate-600 mb-1">Coach Prompts</div>
+              <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(current.coachPrompts || "None noted yet.")}</p>
+            </div>
+            <div class="rounded-lg bg-white p-3 border border-stone-200/80">
+              <div class="text-xs font-semibold text-slate-600 mb-1">Coach Session Notes</div>
+              <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(current.coachPrivateNotes || "None noted yet.")}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <h3 class="text-base font-semibold text-slate-900 mb-3">Entries Logged on This Device</h3>
+          ${historyHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * Download current plan data as a JSON file.
+     */
+    function downloadJSON() {
+      const data = collectFormData();
+      const safeName = (data.coacheeName || "my-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      triggerFileDownload(blob, `back-from-the-edge-${safeName}-${data.entryDate || "plan"}.json`);
+      setStatus("Downloaded your plan as a JSON file.", "success");
+    }
+
+    /**
+     * Download current plan data as a single-row CSV file.
+     */
+    function downloadCSV() {
+      const d = collectFormData();
+      const idx = d.activeForLifeIndex;
+      const headers = [
+        "Submitted At",
+        "Filled By Mode",
+        "Coachee Name",
+        "Coach Name",
+        "Entry Date",
+        "Stage",
+        "Balance Status",
+        "Balance Notes",
+        "Movement Status",
+        "Movement Notes",
+        "Leg Strength Status",
+        "Leg Strength Notes",
+        "Grip Strength Status",
+        "Grip Strength Notes",
+        "Stamina Status",
+        "Stamina Notes",
+        "Habit Type",
+        "Domain",
+        "Habit Anchor",
+        "Habit Formula",
+        "Got It",
+        "Nailed It",
+        "Smashed It",
+        "Confidence (1-10)",
+        "Coaching Notes",
+        "Celebrations & Wins",
+        "Reflections & Journal",
+        "Coach Live Scribe",
+        "Coach Prompts",
+        "Coach Private Notes"
+      ];
+
+      const values = [
+        d.submittedAt,
+        d.filledByMode,
+        d.coacheeName,
+        d.coachName,
+        d.entryDate,
+        d.stage,
+        idx.balanceStatus,
+        idx.balanceNotes,
+        idx.movementStatus,
+        idx.movementNotes,
+        idx.legStrengthStatus,
+        idx.legStrengthNotes,
+        idx.gripStrengthStatus,
+        idx.gripStrengthNotes,
+        idx.staminaStatus,
+        idx.staminaNotes,
+        d.habitType,
+        d.domain,
+        d.habitAnchor,
+        d.habitFormula,
+        d.gotIt,
+        d.nailedIt,
+        d.smashedIt,
+        d.confidence,
+        d.coachingNotes,
+        d.celebrations,
+        d.reflections,
+        d.coachLiveScribe,
+        d.coachPrompts,
+        d.coachPrivateNotes
+      ];
+
+      const csvLine = values.map(escapeCsvValue).join(",");
+      const csvContent = `${headers.map(escapeCsvValue).join(",")}\n${csvLine}\n`;
+      const safeName = (d.coacheeName || "my-plan").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      triggerFileDownload(blob, `back-from-the-edge-${safeName}-${d.entryDate || "plan"}.csv`);
+      setStatus("Downloaded your plan as a CSV file.", "success");
+    }
+
+    /**
+     * Helper to trigger a browser file download from a Blob.
+     */
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /**
+     * Update the confidence badge text next to the range slider.
+     */
+    function updateConfidenceBadge() {
+      const val = document.getElementById("confidenceRating").value;
+      document.getElementById("confidenceValueBadge").textContent = `${val} / 10`;
+    }
+
+    /**
+     * Update the visible status banner in the header.
+     */
+    function setStatus(message, type) {
+      const statusText = document.getElementById("statusText");
+      const statusDot = document.getElementById("statusDot");
+      const statusBanner = document.getElementById("statusBanner");
+
+      statusText.textContent = message;
+
+      statusBanner.className = "flex items-center gap-2.5 text-sm rounded-xl px-3.5 py-2.5 border ";
+      if (type === "success") {
+        statusBanner.className += "bg-emerald-50 text-emerald-900 border-emerald-200";
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0";
+      } else if (type === "sending") {
+        statusBanner.className += "bg-sky-50 text-sky-900 border-sky-200";
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-sky-600 animate-pulse shrink-0";
+      } else if (type === "warn") {
+        statusBanner.className += "bg-amber-50 text-amber-950 border-amber-200";
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0";
+      } else if (type === "error") {
+        statusBanner.className += "bg-rose-50 text-rose-950 border-rose-200";
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0";
+      } else {
+        statusBanner.className += "bg-stone-50 text-slate-700 border-stone-200/80";
+        statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0";
+      }
+    }
+
+    /**
+     * Get today's date in YYYY-MM-DD format.
+     */
+    function getTodayDateString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Escape HTML special characters when rendering dynamic text.
+     */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Escape a single cell value for CSV export.
+     */
+    function escapeCsvValue(val) {
+      const str = String(val ?? "").replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    /**
+     * Attach automatic draft saving whenever any input or selection changes.
+     */
+    function bindAutoSave() {
+      const workbook = document.getElementById("workbookView");
+      workbook.addEventListener("input", saveDraftToStorage);
+      workbook.addEventListener("change", saveDraftToStorage);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderDomainInputs();
+      loadDraftFromStorage();
+      setSessionMode(document.getElementById("filledByMode")?.value || "Coachee Typing", true);
+      bindAutoSave();
+      renderSummaryView();
+    });
+  </script>
+  <input id="filledByMode" type="hidden" value="Coachee Typing" />
+</body>
+</html>
